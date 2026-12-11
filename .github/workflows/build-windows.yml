@@ -1,0 +1,30 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64
+
+      - name: Build Release EXE
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Standoff2VisualTool-Windows-x64
+          path: build/Release/Standoff2VisualTool.exe
+          if-no-files-found: error
+          retention-days: 14
